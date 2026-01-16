@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/custom.css">
+</head>
+<body>
+  
+
+  <nav class="navbar navbar-expand-lg navbar-dark bg-gradient-primary sticky-top shadow-lg">
+    <div class="container">
+      <a class="navbar-brand" href="/">
+        <i class="bi bi-mortarboard-fill"></i> Student Permit Portal
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item">
+            <a class="nav-link" href="/"><i class="bi bi-house-fill"></i> Home</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/#apply"><i class="bi bi-file-earmark-text"></i> Apply</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link active" href="/track"><i class="bi bi-search"></i> Track</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <section class="py-5 bg-light">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-lg-8">
+          <div class="card border-0 shadow-xl animate-scale-in">
+            <div class="card-body p-5">
+              <h2 class="text-center mb-4">
+                <i class="bi bi-search"></i> Track Your Application
+              </h2>
+              <p class="text-center text-muted mb-4">
+                Enter your Permit ID or Student ID to check application status
+              </p>
+              <div class="input-group input-group-lg mb-3">
+                <span class="input-group-text">
+                  <i class="bi bi-search"></i>
+                </span>
+                <input type="text" class="form-control" id="searchInput" placeholder="Enter Permit ID or Student ID">
+                <button class="btn btn-primary px-4" onclick="searchPermit()">
+                  <i class="bi bi-search"></i> Search
+                </button>
+              </div>
+              <div id="searchResult"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-5">
+    <div class="container">
+      <h2 class="text-center mb-5 fw-bold">Recent Applications</h2>
+      
+      <% if (permits.length === 0) { %>
+        <div class="text-center py-5">
+          <i class="bi bi-inbox" style="font-size: 4rem; color: #ccc;"></i>
+          <p class="text-muted mt-3">No applications found</p>
+          <a href="/#apply" class="btn btn-primary">Submit Your First Application</a>
+        </div>
+      <% } else { %>
+        <div class="row g-4">
+          <% permits.forEach(function(permit, index) { %>
+            <div class="col-lg-6 animate-slide-up" style="animation-delay: <%= index * 0.1 %>s">
+              <div class="card border-0 shadow-lg hover-lift h-100">
+                <div class="card-header bg-gradient-primary text-white">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                      <i class="bi bi-file-earmark-text"></i> <%= permit.fullName %>
+                    </h5>
+                    <span class="badge bg-light text-dark"><%= permit.permitId %></span>
+                  </div>
+                </div>
+                <div class="card-body">
+                  <div class="row g-3 mb-3">
+                    <div class="col-6">
+                      <small class="text-muted d-block">Student ID</small>
+                      <strong><%= permit.studentId %></strong>
+                    </div>
+                    <div class="col-6">
+                      <small class="text-muted d-block">Permit Type</small>
+                      <strong><%= permit.permitType %></strong>
+                    </div>
+                    <div class="col-6">
+                      <small class="text-muted d-block">Department</small>
+                      <strong><%= permit.department %></strong>
+                    </div>
+                    <div class="col-6">
+                      <small class="text-muted d-block">Urgency</small>
+                      <span class="badge bg-<%= permit.urgency === 'High' ? 'danger' : permit.urgency === 'Medium' ? 'warning' : 'success' %>">
+                        <%= permit.urgency %>
+                      </span>
+                    </div>
+                  </div>
+                  
+                  <div class="alert alert-info mb-3">
+                    <strong>Duration:</strong> <%= permit.startDate %> to <%= permit.endDate %>
+                  </div>
+                  
+                  <div class="progress mb-3" style="height: 25px;">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated 
+                         bg-<%= permit.status === 'Approved' ? 'success' : permit.status === 'Rejected' ? 'danger' : 'warning' %>" 
+                         role="progressbar" 
+                         style="width: <%= permit.status === 'Approved' ? '100' : permit.status === 'Rejected' ? '100' : '50' %>%">
+                      <%= permit.status %>
+                    </div>
+                  </div>
+                  
+                  <small class="text-muted">
+                    <i class="bi bi-clock"></i> Submitted: <%= new Date(permit.submittedOn).toLocaleString() %>
+                  </small>
+                </div>
+                <div class="card-footer bg-light">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <span class="text-muted">
+                      <i class="bi bi-info-circle"></i> <%= permit.remarks %>
+                    </span>
+                    <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modal<%= permit.permitId %>">
+                      <i class="bi bi-eye"></i> Details
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+           
+            <div class="modal fade" id="modal<%= permit.permitId %>" tabindex="-1">
+              <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                  <div class="modal-header bg-gradient-primary text-white">
+                    <h5 class="modal-title">Application Details</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                  </div>
+                  <div class="modal-body">
+                    <table class="table table-bordered">
+                      <tr>
+                        <th>Permit ID</th>
+                        <td><%= permit.permitId %></td>
+                      </tr>
+                      <tr>
+                        <th>Full Name</th>
+                        <td><%= permit.fullName %></td>
+                      </tr>
+                      <tr>
+                        <th>Student ID</th>
+                        <td><%= permit.studentId %></td>
+                      </tr>
+                      <tr>
+                        <th>Email</th>
+                        <td><%= permit.email %></td>
+                      </tr>
+                      <tr>
+                        <th>Phone</th>
+                        <td><%= permit.phone %></td>
+                      </tr>
+                      <tr>
+                        <th>Course</th>
+                        <td><%= permit.course %></td>
+                      </tr>
+                      <tr>
+                        <th>Department</th>
+                        <td><%= permit.department %></td>
+                      </tr>
+                      <tr>
+                        <th>Semester</th>
+                        <td><%= permit.semester %></td>
+                      </tr>
+                      <tr>
+                        <th>Permit Type</th>
+                        <td><%= permit.permitType %></td>
+                      </tr>
+                      <tr>
+                        <th>Reason</th>
+                        <td><%= permit.reason %></td>
+                      </tr>
+                      <tr>
+                        <th>Status</th>
+                        <td>
+                          <span class="badge bg-<%= permit.status === 'Approved' ? 'success' : permit.status === 'Rejected' ? 'danger' : 'warning' %>">
+                            <%= permit.status %>
+                          </span>
+                        </td>
+                      </tr>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          <% }); %>
+        </div>
+      <% } %>
+    </div>
+  </section>
+
+
+  <footer class="bg-dark text-white py-4 mt-5">
+    <div class="container text-center">
+      <p class="mb-0">&copy; 2026 Student Permit Portal. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    function searchPermit() {
+      const searchTerm = document.getElementById('searchInput').value.trim();
+      const resultDiv = document.getElementById('searchResult');
+      
+      if (!searchTerm) {
+        resultDiv.innerHTML = '<div class="alert alert-warning mt-3">Please enter a Permit ID or Student ID</div>';
+        return;
+      }
+      
+      resultDiv.innerHTML = '<div class="text-center mt-3"><div class="spinner-border text-primary"></div></div>';
+      
+      fetch(`/api/search/${searchTerm}`)
+        .then(res => res.json())
+        .then(data => {
+          if (data.success) {
+            const p = data.permit;
+            resultDiv.innerHTML = `
+              <div class="alert alert-success mt-3">
+                <h5><i class="bi bi-check-circle"></i> Application Found!</h5>
+                <hr>
+                <div class="row">
+                  <div class="col-md-6"><strong>Permit ID:</strong> ${p.permitId}</div>
+                  <div class="col-md-6"><strong>Name:</strong> ${p.fullName}</div>
+                  <div class="col-md-6"><strong>Type:</strong> ${p.permitType}</div>
+                  <div class="col-md-6"><strong>Status:</strong> 
+                    <span class="badge bg-${p.status === 'Approved' ? 'success' : p.status === 'Rejected' ? 'danger' : 'warning'}">
+                      ${p.status}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            `;
+          } else {
+            resultDiv.innerHTML = '<div class="alert alert-danger mt-3"><i class="bi bi-x-circle"></i> No application found with this ID</div>';
+          }
+        });
+    }
+    
+    document.getElementById('searchInput').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') searchPermit();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+[
+  {
+    "permitId": "SP42177614",
+    "fullName": "MANIKANDAN K",
+    "studentId": "2023503310",
+    "email": "afds@gs.com",
+    "phone": "9487109331",
+    "course": "B.Tech",
+    "department": "Computer Science",
+    "semester": "6",
+    "permitType": "Study Extension",
+    "startDate": "2026-01-16",
+    "endDate": "2026-01-27",
+    "reason": "nil",
+    "urgency": "Low",
+    "submittedOn": "2026-01-16T05:42:57.614Z",
+    "status": "Pending Review",
+    "remarks": "Under review by authorities"
+  }
+]
